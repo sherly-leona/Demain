@@ -1,43 +1,38 @@
 const params = new URLSearchParams(window.location.search);
 const selectedTheme = params.get("theme");
+const themeName = document.getElementById("theme-name");
+const artImage = document.getElementById("artImage");
+
 const themes = {
-    skyletters: {
-        title: "SKY LETTERS",
-        art: "/static/images/skyletterspostcard.png"
-    },
-    midnightechoes: {
-        title: "MIDNIGHT ECHOES",
-        art: "/static/images/midnightechoespostcard.png"
-    },
-    velvetrain: {
-        title: "VELVET RAIN",
-        art: "/static/images/velvetrainpostcard.png"
-    },
-    strawberrymemories: {
-        title: "STRAWBERRY MEMORIES",
-        art: "/static/images/strawberrymemoriespostcard.png"
-    }
+    skyletters:{ title:"SKY LETTERS", art:"../images/skyletterspostcard.png" },
+    midnightechoes:{ title:"MIDNIGHT ECHOES", art:"../images/midnightechoespostcard.png" },
+    velvetrain:{ title:"VELVET RAIN", art:"../images/velvetrainpostcard.png" },
+    strawberrymemories:{ title:"STRAWBERRY MEMORIES", art:"../images/strawberrymemoriespostcard.png" }
 };
-if (selectedTheme && themes[selectedTheme]) {
-    document.getElementById("theme-name").textContent =
-        themes[selectedTheme].title;
-    document.getElementById("artImage").src =
-        themes[selectedTheme].art;
+
+if(themes[selectedTheme]){
+    themeName.textContent = themes[selectedTheme].title;
+    artImage.src = themes[selectedTheme].art;
+} else {
+    window.location.href = "theme.html";   // no theme chosen -> go pick one
 }
-function savePostcard() {
-    const message =
-        document.getElementById("message").value;
-    if (message.trim() === "") {
-        alert("Please write something before continuing.");
-        return;
-    }
-    const postcardData = {
-        theme: selectedTheme,
-        message: message
-    };
-    localStorage.setItem(
-        "postcardData",
-        JSON.stringify(postcardData)
-    );
-    window.location.href = "/details";
-}
+
+// ---------- emoji picker ----------
+let selectedEmoji = "";
+document.querySelectorAll(".emoji-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".emoji-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedEmoji = btn.dataset.emoji;
+    });
+});
+
+// ---------- seal -> save draft -> details ----------
+document.getElementById("postcard-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const message = document.querySelector("textarea").value.trim();
+    if(message === ""){ alert("Write your memory first!"); return; }
+    if(selectedEmoji === ""){ alert("Pick an emoji for your capsule!"); return; }
+    DB.set("demainDraft", { theme: selectedTheme, emoji: selectedEmoji, message });
+    window.location.href = "details.html";
+});

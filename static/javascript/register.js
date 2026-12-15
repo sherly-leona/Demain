@@ -1,49 +1,16 @@
-function showPopup(message){
-    document.getElementById("popup-message").innerText =
-    message;
-    document.getElementById("popup")
-    .classList.remove("hidden");
-}
-function closePopup(){
+async function validateRegister(){
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
 
-    document.getElementById("popup")
-    .classList.add("hidden");
-}
-function togglepassword(){
-    let password = document.getElementById("password");
-    if(password.type === "password"){
-        password.type = "text";
-    }else{
-        password.type = "password";
-    }
-}
-function validateRegister(){
-    let username = document.getElementById("username").value;
-    let email = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
-    if(username === ""){
-        showPopup("Please enter your username!");
-        return;
-    }
-    if(email === ""){
-        showPopup("Please enter your email!");
-        return;
-    }
-    if(!email.includes('@')){
-        showPopup("Please enter a valid email!");
-        return;
-    }
-    if(password === ""){
-        showPopup("Please enter password!");
-        return;
-    }
-    if(
-        !password.includes('@') &&
-        !password.includes('#') &&
-        !password.includes('*')
-    ){
-        showPopup("Password must contain @ or # or *");
-        return;
-    }
-    window.location.href = "../html/login.html";
+    if(username === ""){ showPopup("Please enter your username!"); return; }
+    if(email === ""){ showPopup("Please enter your email!"); return; }
+    if(!isValidEmail(email)){ showPopup("Please enter a valid email!"); return; }
+    if(password === ""){ showPopup("Please enter password!"); return; }
+    if(!/[@#*]/.test(password)){ showPopup("Password must contain @ or # or *"); return; }
+
+    try{
+        await api("/register", { method:"POST", body:{ username, email, password } });
+        window.location.href = "../html/login.html";
+    }catch(err){ showPopup(err.message); }
 }

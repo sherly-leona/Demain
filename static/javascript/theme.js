@@ -1,56 +1,32 @@
 const themes = [
-    {
-        title: "MIDNIGHT ECHOES",
-        image: "static/images/midnightechoessand.gif",
-        id: "midnightechoes"
-    },
-    {
-        title: "SKY LETTERS",
-        image: "static/images/skyletterssand.gif",
-        id: "skyletters"
-    },
-    {
-        title: "STRAWBERRY MEMORIES",
-        image: "static/images/strawberrymemoriessand.gif",
-        id: "strawberrymemories"
-    },
-    {
-        title: "VELVET RAIN",
-        image: "static/images/velvetrainsand.gif",
-        id: "velvetrain"
-    }
+    { name:"MIDNIGHT ECHOES", image:"../images/midnightechoessand.gif", id:"midnightechoes" },
+    { name:"SKY LETTERS", image:"../images/skyletterssand.gif", id:"skyletters" },
+    { name:"STRAWBERRY MEMORIES", image:"../images/strawberrymemoriessand.gif", id:"strawberrymemories" },
+    { name:"VELVET RAIN", image:"../images/velvetrainsand.gif", id:"velvetrain" }
 ];
 let current = 0;
-const themeTitle =
-    document.getElementById("theme-title");
-const themeImage =
-    document.getElementById("theme-image");
-const prevBtn =
-    document.getElementById("prevBtn");
-const nextBtn =
-    document.getElementById("nextBtn");
-function updateTheme() {
-    themeTitle.innerText =
-        themes[current].title;
-    themeImage.src =
-        themes[current].image;
+const title = document.getElementById("theme-title");
+const image = document.getElementById("theme-image");
+
+function updateTheme(){
+    title.textContent = themes[current].name;
+    image.src = themes[current].image;
+    image.alt = themes[current].name + " theme";
 }
-nextBtn.addEventListener("click", function() {
-    current++;
-    if (current >= themes.length) {
-        current = 0;
-    }
+function step(dir){
+    current = (current + dir + themes.length) % themes.length;
     updateTheme();
-});
-prevBtn.addEventListener("click", function() {
-    current--;
-    if (current < 0) {
-        current = themes.length - 1;
-    }
-    updateTheme();
-});
-themeImage.addEventListener("click", function() {
-    window.location.href =
-        "/postcard?theme=" + themes[current].id;
+}
+function choose(){
+    window.location.href = "postcard.html?theme=" + themes[current].id;
+}
+
+document.getElementById("nextBtn").addEventListener("click", () => step(1));
+document.getElementById("prevBtn").addEventListener("click", () => step(-1));
+image.addEventListener("click", choose);
+document.addEventListener("keydown", e => {
+    if(e.key === "ArrowRight") step(1);
+    else if(e.key === "ArrowLeft") step(-1);
+    else if(e.key === "Enter") choose();
 });
 updateTheme();

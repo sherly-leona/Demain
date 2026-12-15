@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
 const cron = require("node-cron");
+const crypto = require("crypto");
 
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET) { console.error("Missing JWT_SECRET in .env"); process.exit(1); }
@@ -30,6 +31,12 @@ CREATE TABLE IF NOT EXISTS capsules(
   status TEXT NOT NULL DEFAULT 'sealed',  -- sealed | sending | sent
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );`);
+
+// migration: public link token for the recipient's reveal page
+if(!db.prepare("PRAGMA table_info(capsules)").all().some(c => c.name === "token"))
+  db.exec("ALTER TABLE capsules ADD COLUMN token TEXT");
+const newToken = () => crypto.randomBytes(16).toString("hex");
+const BASE_URL = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const THEMES = {
   skyletters: "Sky Letters", midnightechoes: "Midnight Echoes",
@@ -81,11 +88,20 @@ app.post("/api/login", (req, res) => {
 
 // ---- capsules ----
 app.get("/api/capsules", auth, (req, res) => {
-  // message is deliberately NOT returned: it stays a surprise until delivery
+  // message is deliberately NOT returned: it stays a surprise until opened.
+  // the reveal-page token is only handed out once the capsule has unlocked.
+  const now = new Date();
   const rows = db.prepare(
-    "SELECT id,title,to_email,theme,emoji,open_at,status FROM capsules WHERE user_id=? ORDER BY open_at"
+    "SELECT id,title,to_email,theme,emoji,open_at,status,token FROM capsules WHERE user_id=? ORDER BY open_at"
   ).all(req.user.id);
-  res.json(rows);
+  res.json(rows.map(r => {
+    if (new Date(r.open_at) > now) { delete r.token; return r; }
+    if (!r.token) {                       // capsule made before tokens existed
+      r.token = newToken();
+      db.prepare("UPDATE capsules SET token=? WHERE id=?").run(r.token, r.id);
+    }
+    return r;
+  }));
 });
 
 app.post("/api/capsules", auth, (req, res) => {
@@ -100,9 +116,20 @@ app.post("/api/capsules", auth, (req, res) => {
   if (!THEMES[b.theme]) return res.status(400).json({ error: "Unknown theme." });
   if (!b.emoji || [...String(b.emoji)].length > 4) return res.status(400).json({ error: "Pick an emoji." });
   if (isNaN(openAt) || openAt <= new Date()) return res.status(400).json({ error: "The opening time must be in the future!" });
-  db.prepare("INSERT INTO capsules(user_id,title,to_email,theme,emoji,message,open_at) VALUES(?,?,?,?,?,?,?)")
-    .run(req.user.id, title, to, b.theme, b.emoji, message, openAt.toISOString());
+  db.prepare("INSERT INTO capsules(user_id,title,to_email,theme,emoji,message,open_at,token) VALUES(?,?,?,?,?,?,?,?)")
+    .run(req.user.id, title, to, b.theme, b.emoji, message, openAt.toISOString(), newToken());
   res.json({ ok: true });
+});
+
+// public reveal page data: only available once the capsule's time has passed
+app.get("/api/capsule/:token", (req, res) => {
+  const c = db.prepare(`SELECT c.title,c.theme,c.emoji,c.message,c.open_at,u.username
+    FROM capsules c JOIN users u ON u.id=c.user_id WHERE c.token=?`).get(req.params.token);
+  if (!c) return res.status(404).json({ error: "Capsule not found." });
+  if (new Date(c.open_at) > new Date())
+    return res.status(403).json({ error: "This capsule is still sealed.", openAt: c.open_at });
+  res.json({ title: c.title, theme: c.theme, emoji: c.emoji, message: c.message,
+             openAt: c.open_at, from: c.username });
 });
 
 // ---- scheduler: deliver unlocked capsules ----
@@ -114,17 +141,21 @@ const transporter = nodemailer.createTransport({
 });
 
 async function deliver(c) {
+  if (!c.token) {   // capsules made before the reveal page existed
+    c.token = newToken();
+    db.prepare("UPDATE capsules SET token=? WHERE id=?").run(c.token, c.id);
+  }
   const sender = db.prepare("SELECT username FROM users WHERE id=?").get(c.user_id).username;
+  const link = `${BASE_URL}/html/capsule.html?c=${c.token}`;
   await transporter.sendMail({
     from: process.env.MAIL_FROM,
     to: c.to_email,
     subject: `${c.emoji} A time capsule from ${sender} just opened`,
     html: `<div style="font-family:monospace;background:#151414;color:#fff;padding:32px;max-width:560px">
       <h1 style="letter-spacing:4px">DEMAIN</h1>
-      <p>${esc(sender)} sealed this capsule for you.</p>
+      <p>${esc(sender)} sealed a time capsule for you, and today it opens.</p>
       <h2>${esc(c.emoji)} ${esc(c.title)}</h2>
-      <p style="color:#d785f4">Theme: ${esc(THEMES[c.theme])}</p>
-      <div style="background:#fff;color:#000;padding:20px;white-space:pre-wrap">${esc(c.message)}</div>
+      <p><a href="${link}" style="display:inline-block;padding:14px 28px;border:2px solid #d785f4;color:#fff;text-decoration:none">OPEN YOUR CAPSULE</a></p>
       <p style="opacity:.6">Seal it. Forget it. Relive it.</p></div>`
   });
 }
