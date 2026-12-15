@@ -1,7 +1,7 @@
 require("dotenv").config();
 const path = require("path");
 const express = require("express");
-const Database = require("better-sqlite3");
+const { DatabaseSync } = require("node:sqlite");   // built into Node 22.5+, no compiling needed
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
@@ -11,7 +11,7 @@ const crypto = require("crypto");
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET) { console.error("Missing JWT_SECRET in .env"); process.exit(1); }
 
-const db = new Database(path.join(__dirname, "demain.db"));
+const db = new DatabaseSync(path.join(__dirname, "demain.db"));
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
