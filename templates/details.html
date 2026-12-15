@@ -4,47 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DETAILS | DEMAIN</title>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/styledetails.css') }}">
+    <link rel="stylesheet" href="../css/styledetails.css">
 </head>
-<script src="{{ url_for('static', filename='javascript/details.js') }}"></script>
-<body class = "detailspage">
-    <div class = "background-animation"></div>
-    <div class = "details-box">
-        <div class = "enter">
+<body class="detailspage" data-protected>
+    <div class="background-animation"></div>
+    <div class="details-box">
+        <div class="enter">
             <h1>ENTER THE DETAILS</h1>
         </div>
-        <div class = "input-group">
-            <label>CAPSULE&nbsp;&nbsp;TITLE</label>
-            <input type = "text" placeholder="title for your capsule" id = "title">
+        <div class="input-group">
+            <label for="title">CAPSULE&nbsp;&nbsp;TITLE</label>
+            <input type="text" placeholder="title for your capsule" id="title" maxlength="40">
         </div>
-        <div class = "input-group">
-            <label>SEND&nbsp;&nbsp;TO</label>
-            <input type = "email" placeholder="receiver's email" id = "emailr">
+        <div class="input-group">
+            <label for="emailr">SEND&nbsp;&nbsp;TO</label>
+            <input type="email" placeholder="receiver's email" id="emailr">
         </div>
-        <div class = "input-group">
-            <label>OPEN&nbsp;&nbsp;ON</label>
-            <input type = "date" placeholder = "open capsule on?" id = "date">
+        <div class="input-group">
+            <label for="date">OPEN&nbsp;&nbsp;ON</label>
+            <input type="date" id="date">
         </div>
-        <div class = "input-group">
-            <label>OPEN&nbsp;&nbsp;AT</label>
-            <input type = "time" placeholder="open capsule at?" id = "time">
+        <div class="input-group">
+            <label for="time">OPEN&nbsp;&nbsp;AT</label>
+            <input type="time" id="time">
         </div>
-        <button class = "seal-btn" onclick="validateDetails()">SEAL CAPSULE</button>
+        <button class="seal-btn" onclick="validateDetails()">SEAL CAPSULE</button>
     </div>
     <div id="popup" class="popup hidden">
-    <div class="popup-top">
-        <span>DEMAIN.EXE</span>
-        <button onclick="closePopup()">✕</button>
+        <div class="popup-top">
+            <span>DEMAIN.EXE</span>
+            <button type="button" onclick="closePopup()">✕</button>
+        </div>
+        <div class="popup-content">
+            <img src="../images/envelopealert.png" alt="Alert">
+            <p id="popup-message">Message Here</p>
+            <button type="button" onclick="closePopup()">OK</button>
+        </div>
     </div>
-    <div class="popup-content">
-        <img src="static/images/envelopealert.png" alt="heart">
-        <p id="popup-message">
-            Message Here
-        </p>
-        <button onclick="closePopup()">
-            OK
-        </button>
-    </div>
+    <script src="../javascript/common.js"></script>
+    <script src="../javascript/details.js"></script>
 </body>
 </html>

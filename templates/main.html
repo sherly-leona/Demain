@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DEMAIN</title>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/stylemain.css') }}">
+    <link rel="stylesheet" href="../css/stylemain.css">
 </head>
-<body>
-    <div class = background-animation></div>
-    <div class = "new">
-        <form action="{{ url_for('theme') }}">
-            <button class = "newcapsule">CREATE CAPSULE</button>
+<body data-protected>
+    <div class="background-animation"></div>
+    <div class="new">
+        <form action="theme.html">
+            <button class="newcapsule">CREATE CAPSULE</button>
         </form>
-        <form action="{{ url_for('mycapsules') }}">
-            <button class = "viewcapsule">VIEW CAPSULES</button>
+        <form action="mycapsules.html">
+            <button class="viewcapsule">VIEW CAPSULES</button>
         </form>
     </div>
+    <script src="../javascript/common.js"></script>
 </body>
 </html>

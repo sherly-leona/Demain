@@ -4,26 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MY CAPSULES | DEMAIN</title>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/stylecapsules.css') }}">
+    <link rel="stylesheet" href="../css/stylecapsules.css">
 </head>
-<body>
+<body data-protected>
     <div class="container">
         <h1>MY CAPSULES</h1>
-        <div class="capsules-grid" id="capsuleContainer">
-        </div>
+
+        <div class="capsules-grid" id="capsules-grid"></div>
+
         <div class="footer-section">
             <p class="goodbye-text">
                 All your memories have been safely sealed.<br>
                 The future will take care of the rest.
             </p>
-            <form action="{{ url_for('goodbye') }}">
-                <button class="logout-btn">
-                    LOG OUT
-                </button>
+            <form action="theme.html">
+                <button class="logout-btn">NEW CAPSULE</button>
+            </form>
+            <form action="goodbye.html">
+                <button class="logout-btn">LOG OUT</button>
             </form>
         </div>
     </div>
-    <script src="{{ url_for('static', filename='javascript/mycapsules.js') }}"></script>
+    <script src="../javascript/common.js"></script>
+    <script src="../javascript/mycapsules.js"></script>
 </body>
 </html>
