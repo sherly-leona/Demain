@@ -1,77 +1,24 @@
-@font-face {
- font-family: "DemainFont";
-     src: url("../fonts/ARCADECLASSIC.TTF") format("truetype");
-     }
-
- body {
- margin: 0;
-     height: 100vh;
-     display: flex;
-     justify-content: center;
-     align-items: center;
-     font-family: "DemainFont";
-     background: linear-gradient( #6b0078, black );
-     cursor: url("../images/cursordemain.png") 12 20,auto;
-     overflow: hidden;
-     }
-
- .container {
- display: flex;
-     flex-direction: column;
-     align-items: center;
-     gap: 40px;
-     }
-
- .heading {
- color: white;
-     font-size: 38px;
-     letter-spacing: 4px;
-     }
-
- .theme-container {
- display: flex;
-     align-items: center;
-     gap: 50px;
-     }
-
- .theme-card {
- display: flex;
-     flex-direction: column;
-     align-items: center;
-     gap: 20px;
-     }
-
- #theme-title {
- color: white;
-     font-size: 30px;
-     letter-spacing: 3px;
-     margin: 0;
-     }
-
- #theme-image {
- width: 300px;
-     height: 300px;
-     object-fit: contain;
-     cursor: pointer;
-     transition: .4s;
-     }
-
- #theme-image:hover {
- transform: scale(1.1);
-     }
-
- button {
- font-family: "DemainFont";
-     font-size: 16px;
-     padding: 15px 25px;
-     background: none;
-     border: 2px solid white;
-     color: white;
-     box-shadow: 5px 5px 0 black;
-     cursor: url("../images/cursordemain.png") 12 20,auto;
-     }
-
- button:hover {
- background: white;
-     color: black;
-     }
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    overflow-x:hidden;
+    background:linear-gradient(#6b0078,#000);
+    --btn-shadow:#000;
+}
+.container{ display:flex; flex-direction:column; align-items:center; gap:40px; }
+.heading{ font-size:clamp(24px,6vw,38px); letter-spacing:4px; margin:0; text-align:center; }
+.theme-container{ display:flex; align-items:center; gap:clamp(12px,4vw,50px); }
+.theme-card{ display:flex; flex-direction:column; align-items:center; gap:20px; }
+#theme-title{ font-size:clamp(20px,5vw,30px); letter-spacing:3px; margin:0; text-align:center; }
+#theme-image{
+    width:min(300px,55vw);
+    aspect-ratio:1;
+    object-fit:contain;
+    cursor:var(--cursor-click);
+    transition:.4s;
+}
+#theme-image:hover{ transform:scale(1.1); }
+.theme-container button{ font-size:16px; padding:15px 25px; }
+@media (max-width:700px){ .theme-container button{ padding:12px 14px; } }

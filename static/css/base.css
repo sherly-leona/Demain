@@ -1,0 +1,165 @@
+/* ===== DEMAIN shared styles — load BEFORE each page's own stylesheet ===== */
+@font-face{
+    font-family:"DemainFont";
+    src:url("../fonts/ARCADECLASSIC.TTF") format("truetype");
+    font-display:swap;
+}
+:root{
+    --purple:#d785f4;
+    --purple-shadow:#8d5c96;
+    --dark:#151414;
+    --light:#ece8ed;
+    --cursor:url("../images/cursordemain.png") 12 20, auto;
+    --cursor-click:url("../images/cursordemain.png") 12 20, pointer;
+    --btn-border:var(--light);     /* pages override these two on <body> */
+    --btn-shadow:var(--purple-shadow);
+}
+*,*::before,*::after{ box-sizing:border-box; }
+body{
+    margin:0;
+    min-height:100vh;
+    background:var(--dark);
+    color:#fff;
+    font-family:"DemainFont",sans-serif;
+    cursor:var(--cursor);
+}
+form{ margin:0; }
+.hidden{ display:none; }
+:focus-visible{ outline:2px dashed var(--purple); outline-offset:3px; }
+
+/* ----- blurred animated background ----- */
+.background-animation{
+    position:fixed;
+    inset:0;
+    background-image:var(--bg-gif, url("../images/envelope.gif"));
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:min(650px,90vw);
+    filter:blur(2px);
+    opacity:.2;
+    z-index:-1;
+    pointer-events:none;
+}
+
+/* ----- pixel buttons (every button style in the project) ----- */
+:is(.button-group button,.newcapsule,.viewcapsule,.login-btn,.register-btn,
+    .seal-btn,.logout-btn,.buttons button,.theme-container button,.emoji-btn){
+    font-family:"DemainFont",sans-serif;
+    font-size:18px;
+    letter-spacing:2px;
+    padding:16px 32px;
+    background:none;
+    color:#fff;
+    border:2px solid var(--btn-border);
+    box-shadow:5px 5px 0 var(--btn-shadow);
+    cursor:var(--cursor-click);
+    transition:.3s;
+}
+:is(.button-group button,.newcapsule,.viewcapsule,.login-btn,.register-btn,
+    .seal-btn,.logout-btn,.buttons button,.theme-container button,.emoji-btn):hover{
+    background:#fff;
+    color:#000;
+    transform:translateY(-4px);
+}
+.login-btn,.register-btn,.seal-btn{ font-size:22px; padding:18px 45px; margin-top:25px; }
+
+/* ----- form pages (login / register / details) ----- */
+.loginpage,.registerpage,.detailspage{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:24px;
+    --btn-border:var(--purple);
+}
+.login-box,.register-box,.details-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:30px;
+    width:min(100%,560px);
+    transform:translateY(-40px);
+}
+.input-group{ display:flex; align-items:center; gap:35px; width:100%; }
+.input-group label{ width:180px; flex-shrink:0; font-size:20px; }
+.input-group input{
+    width:320px;
+    max-width:100%;
+    height:45px;
+    background:none;
+    border:2px solid var(--purple);
+    color:#fff;
+    font:22px "DemainFont",sans-serif;
+    padding:0 15px;
+    outline:none;
+    color-scheme:dark;            /* dark date/time pickers */
+}
+.input-group input:focus{ border-color:#fff; }
+.input-group input::placeholder{ color:rgba(255,255,255,.45); }
+.password-box{ position:relative; }
+.password-box input{ padding-right:48px; }
+.eye{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:18px;
+    user-select:none;
+    cursor:var(--cursor-click);
+}
+
+/* ----- DEMAIN.EXE popup ----- */
+.popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:min(420px,92vw);
+    background:#d9d1d1;
+    border:4px solid #6f5f7d;
+    border-radius:8px;
+    z-index:999;
+}
+.popup-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px;
+    background:#b38fd3;
+    border-bottom:3px solid #6f5f7d;
+    color:#fff;
+    font-size:18px;
+}
+.popup-top button{
+    background:none;
+    border:none;
+    color:#fff;
+    font:20px "DemainFont",sans-serif;
+    cursor:var(--cursor-click);
+}
+.popup-content{ text-align:center; padding:25px; }
+.popup-content img{ width:60px; image-rendering:pixelated; }
+.popup-content p{ font-size:20px; color:#3b3342; margin:20px 0; line-height:1.5; }
+.popup-content button{
+    font:18px "DemainFont",sans-serif;
+    padding:10px 30px;
+    background:#ececec;
+    border:3px solid #6f5f7d;
+    color:#3b3342;
+    cursor:var(--cursor-click);
+    transition:.2s;
+}
+.popup-content button:hover{ transform:translateY(-2px); }
+
+/* ----- mobile ----- */
+@media (max-width:700px){
+    .login-box,.register-box,.details-box{ transform:none; gap:22px; }
+    .input-group{ flex-direction:column; align-items:stretch; gap:8px; }
+    .input-group label{ width:auto; }
+    .input-group input,.password-box{ width:100%; }
+    :is(.button-group button,.newcapsule,.viewcapsule,.logout-btn,
+        .buttons button,.theme-container button){ font-size:16px; padding:14px 22px; }
+    .login-btn,.register-btn,.seal-btn{ font-size:20px; padding:16px 36px; }
+}
+@media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+}

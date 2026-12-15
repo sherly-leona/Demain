@@ -1,50 +1,15 @@
-@font-face {
- font-family: "DemainFont";
-     src: url("../fonts/ARCADECLASSIC.TTF") format("truetype");
-     }
-
- body {
- margin: 0;
-     height: 100vh;
-     display: flex;
-     justify-content: center;
-     align-items: center;
-     background: #151414;
-     font-family: "DemainFont";
-     color: white;
-     cursor: url("../images/cursordemain.png") 12 20, auto;
-     }
-
- .goodbye-container {
- display: flex;
-     flex-direction: column;
-     align-items: center;
-     text-align: center;
-     gap: 20px;
-     animation: fadeIn 1.5s ease;
-     }
-
- h1 {
- font-size: 42px;
-     letter-spacing: 5px;
-     margin: 0;
-     }
-
- p {
- font-size: 20px;
-     letter-spacing: 2px;
-     opacity: 0.8;
-     }
-
- @keyframes fadeIn {
- from {
- opacity: 0;
-         transform: translateY(20px);
-             }
-
- to {
- opacity: 1;
-         transform: translateY(0);
-             }
-
- }
+body{ display:flex; justify-content:center; align-items:center; padding:20px; }
+.goodbye-container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:20px;
+    animation:fadeIn 1.5s ease;
+}
+h1{ font-size:clamp(24px,7vw,42px); letter-spacing:5px; margin:0; }
+.goodbye-container p{ font-size:clamp(16px,4vw,20px); letter-spacing:2px; opacity:.8; margin:0; }
+@keyframes fadeIn{
+    from{ opacity:0; transform:translateY(20px); }
+    to{ opacity:1; transform:translateY(0); }
+}
