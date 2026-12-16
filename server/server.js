@@ -7,11 +7,16 @@ const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
 const cron = require("node-cron");
 const crypto = require("crypto");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 
 const SECRET = process.env.JWT_SECRET;
-if (!SECRET) { console.error("Missing JWT_SECRET in .env"); process.exit(1); }
+if (!SECRET || SECRET.length < 16 || /^change-me/i.test(SECRET)) {
+  console.error("JWT_SECRET is missing or still the example text. Set a long random value in .env");
+  process.exit(1);
+}
 
-const db = new DatabaseSync(path.join(__dirname, "demain.db"));
+const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, "demain.db"));
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,7 +41,8 @@ CREATE TABLE IF NOT EXISTS capsules(
 if(!db.prepare("PRAGMA table_info(capsules)").all().some(c => c.name === "token"))
   db.exec("ALTER TABLE capsules ADD COLUMN token TEXT");
 const newToken = () => crypto.randomBytes(16).toString("hex");
-const BASE_URL = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+// BASE_URL: your own setting wins; on Render it falls back to the address Render gives the service
+const BASE_URL = (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const THEMES = {
   skyletters: "Sky Letters", midnightechoes: "Midnight Echoes",
@@ -47,13 +53,24 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const app = express();
+app.set("trust proxy", 1);   // hosts put a proxy in front; needed for correct rate limiting
+// CSP is off because the pages use inline onclick handlers; other security headers stay on
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "20kb" }));
+
+const limiter = (limit, windowMs, error) => rateLimit({
+  windowMs, limit, standardHeaders: true, legacyHeaders: false, message: { error }
+});
+app.use("/api", limiter(120, 60 * 1000, "Slow down a little and try again."));
+app.use(["/api/login", "/api/register"],
+  limiter(20, 15 * 60 * 1000, "Too many attempts. Please wait a few minutes and try again."));
 
 // ---- serve ONLY the front-end folders (never the server folder / .env / db) ----
 const root = path.join(__dirname, "..");
 ["html", "css", "javascript", "images", "fonts"].forEach(d =>
   app.use("/" + d, express.static(path.join(root, d))));
 app.get("/", (req, res) => res.redirect("/html/index.html"));
+app.get("/health", (req, res) => res.json({ ok: true }));
 
 // ---- auth ----
 function auth(req, res, next) {
@@ -133,12 +150,33 @@ app.get("/api/capsule/:token", (req, res) => {
 });
 
 // ---- scheduler: deliver unlocked capsules ----
-const transporter = nodemailer.createTransport({
+// ---- email: Brevo web API when BREVO_API_KEY is set (works on Render's free plan,
+//      which blocks SMTP ports); otherwise normal SMTP (Gmail, Resend, ...) ----
+const smtp = process.env.SMTP_HOST ? nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT || 465),
   secure: Number(process.env.SMTP_PORT || 465) === 465,
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-});
+}) : null;
+
+function parseFrom(s) {   // 'DEMAIN <me@gmail.com>'  ->  { name, email }
+  const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(s || "");
+  return m ? { name: m[1].trim() || "DEMAIN", email: m[2].trim() } : { name: "DEMAIN", email: (s || "").trim() };
+}
+
+async function sendMail({ to, subject, html }) {
+  if (process.env.BREVO_API_KEY) {
+    const res = await fetch(process.env.BREVO_API_URL || "https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: parseFrom(process.env.MAIL_FROM), to: [{ email: to }], subject, htmlContent: html })
+    });
+    if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+    return;
+  }
+  if (!smtp) throw new Error("No email service configured (set BREVO_API_KEY or SMTP_*).");
+  await smtp.sendMail({ from: process.env.MAIL_FROM, to, subject, html });
+}
 
 async function deliver(c) {
   if (!c.token) {   // capsules made before the reveal page existed
@@ -147,8 +185,7 @@ async function deliver(c) {
   }
   const sender = db.prepare("SELECT username FROM users WHERE id=?").get(c.user_id).username;
   const link = `${BASE_URL}/html/capsule.html?c=${c.token}`;
-  await transporter.sendMail({
-    from: process.env.MAIL_FROM,
+  await sendMail({
     to: c.to_email,
     subject: `${c.emoji} A time capsule from ${sender} just opened`,
     html: `<div style="font-family:monospace;background:#151414;color:#fff;padding:32px;max-width:560px">
@@ -184,4 +221,6 @@ cron.schedule("* * * * *", async () => {
 });
 
 const PORT = process.env.PORT || 3000;
+if (process.env.NODE_ENV === "production" && BASE_URL.includes("localhost"))
+  console.warn("WARNING: BASE_URL still points to localhost, so email links will not work for other people.");
 app.listen(PORT, () => console.log(`DEMAIN running at http://localhost:${PORT}`));
