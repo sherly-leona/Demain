@@ -98,7 +98,7 @@ app.post("/api/login", (req, res) => {
   const email = String(req.body.email || "").trim().toLowerCase();
   const user = db.prepare("SELECT * FROM users WHERE email=?").get(email);
   if (!user || !bcrypt.compareSync(String(req.body.password || ""), user.password_hash))
-    return res.status(401).json({ error: "Wrong email or password!" });
+    return res.status(401).json({ error: "Wrong email or password! (This free demo resets whenever it sleeps, so if you registered a while ago, please register again.)" });
   const token = jwt.sign({ id: user.id, username: user.username }, SECRET, { expiresIn: "7d" });
   res.json({ token });
 });
