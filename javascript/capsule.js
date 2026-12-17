@@ -5,7 +5,9 @@ const THEMES = {
     strawberrymemories:{ name:"STRAWBERRY MEMORIES", art:"../images/strawberrymemoriespostcard.png" }
 };
 const $ = id => document.getElementById(id);
-const token = new URLSearchParams(window.location.search).get("c");
+const params = new URLSearchParams(window.location.search);
+const token = params.get("c");     // link from My Capsules (looked up in the database)
+const signed = params.get("t");    // link from the email (signed, works without the database)
 
 function fmt(iso){
     const d = new Date(iso);
@@ -20,9 +22,11 @@ function showOnly(title, sub){
 }
 
 (async () => {
-    if(!token){ showOnly("CAPSULE NOT FOUND"); return; }
+    if(!token && !signed){ showOnly("CAPSULE NOT FOUND"); return; }
     try{
-        const res = await fetch("/api/capsule/" + encodeURIComponent(token));
+        const res = await fetch(signed
+            ? "/api/reveal?t=" + encodeURIComponent(signed)
+            : "/api/capsule/" + encodeURIComponent(token));
         const data = await res.json();
         if(res.status === 403){ showOnly("STILL SEALED", "Opens on " + fmt(data.openAt)); return; }
         if(!res.ok){ showOnly("CAPSULE NOT FOUND"); return; }
